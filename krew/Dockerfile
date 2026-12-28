@@ -1,10 +1,12 @@
-FROM  ghcr.io/ozlevka-work/k9s:v0.50.18
+FROM ghcr.io/ozlevka-work/k9s:v0.60.0
 
-ARG KREW_VERSION="v0.4.5"
+ARG KREW_VERSION="v0.5.0"
 
 # Deploy krew
-RUN cd /tmp && curl -fsSLO "https://github.com/kubernetes-sigs/krew/releases/download/${KREW_VERSION}/krew-linux_amd64.tar.gz" \
-    && tar zxvf krew-linux_amd64.tar.gz \
-    && KREW=./krew-linux_amd64 && $KREW install krew 
+RUN cd /tmp \
+    && KREW_BINARY="krew-linux_$(dpkg --print-architecture)" \
+    && curl -fsSLO "https://github.com/kubernetes-sigs/krew/releases/download/${KREW_VERSION}/${KREW_BINARY}.tar.gz" \
+    && tar -xzf "${KREW_BINARY}.tar.gz" \
+    && "./${KREW_BINARY}" install krew
 
 ENV PATH=$PATH:/home/k9s/.krew/bin
